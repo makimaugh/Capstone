@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cross-User Workflow</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #1e40af;
+            margin-top: 30px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        .info {
+            color: #3b82f6;
+            font-weight: bold;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1e40af;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status.approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Cross-User Workflow Test</h1>
+        <p>This page tests the blockchain cross-user workflow between Patient, Doctor, and Staff.</p>
+
+        <div class="section">
+            <h2>📊 Current Blockchain Data</h2>
+            <button onclick="loadBlockchainData()">🔄 Refresh Data</button>
+            <button onclick="clearAllData()">🗑️ Clear All Data</button>
+            
+            <h3>Patient Records:</h3>
+            <div id="patientRecords"></div>
+            
+            <h3>Access Requests:</h3>
+            <div id="accessRequests"></div>
+            
+            <h3>Permissions:</h3>
+            <div id="permissions"></div>
+            
+            <h3>Audit Logs:</h3>
+            <div id="auditLogs"></div>
+        </div>
+
+        <div class="section">
+            <h2>🧪 Test Actions</h2>
+            
+            <h3>1. Simulate Doctor Request</h3>
+            <button onclick="simulateDoctorRequest()">👨‍⚕️ Doctor Requests Access</button>
+            
+            <h3>2. Simulate Patient Approval</h3>
+            <button onclick="simulatePatientApproval()">✅ Patient Approves Request</button>
+            
+            <h3>3. Check Doctor Access</h3>
+            <button onclick="checkDoctorAccess()">🔍 Check if Doctor Can Access</button>
+        </div>
+
+        <div class="section">
+            <h2>📝 Test Results</h2>
+            <div id="testResults"></div>
+        </div>
+    </div>
+
+    <script src="js/blockchain.js"></script>
+    <script>
+        let testResults = [];
+
+        function addResult(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            testResults.push({ timestamp, message, type });
+            displayResults();
+        }
+
+        function displayResults() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = testResults.map(r => 
+                `<div class="${r.type}">[${r.timestamp}] ${r.message}</div>`
+            ).join('');
+        }
+
+        async function loadBlockchainData() {
+            try {
+                await blockchainService.initialize();
+                const data = blockchainService.getBlockchainData();
+                
+                // Display patient records
+                const recordsDiv = document.getElementById('patientRecords');
+                if (data.records && data.records.length > 0) {
+                    recordsDiv.innerHTML = '<pre>' + JSON.stringify(data.records, null, 2) + '</pre>';
+                } else {
+                    recordsDiv.innerHTML = '<p class="info">No records found</p>';
+                }
+                
+                // Display access requests
+                const requestsDiv = document.getElementById('accessRequests');
+                if (data.accessRequests && data.accessRequests.length > 0) {
+                    requestsDiv.innerHTML = data.accessRequests.map(r => `
+                        <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px;">
+                            <strong>Request ID:</strong> ${r.id}<br>
+                            <strong>Requester:</strong> ${r.requester}<br>
+                            <strong>Patient:</strong> ${r.patient}<br>
+                            <strong>Reason:</strong> ${r.reason}<br>
+                            <strong>Status:</strong> <span class="status ${r.status}">${r.status}</span><br>
+                            <strong>Time:</strong> ${new Date(r.timestamp).toLocaleString()}
+                        </div>
+                    `).join('');
+                } else {
+                    requestsDiv.innerHTML = '<p class="info">No access requests found</p>';
+                }
+                
+                // Display permissions
+                const permissionsDiv = document.getElementById('permissions');
+                if (data.permissions && data.permissions.length > 0) {
+                    permissionsDiv.innerHTML = '<pre>' + JSON.stringify(data.permissions, null, 2) + '</pre>';
+                } else {
+                    permissionsDiv.innerHTML = '<p class="info">No permissions found</p>';
+                }
+                
+                // Display audit logs
+                const logsDiv = document.getElementById('auditLogs');
+                if (data.auditLogs && data.auditLogs.length > 0) {
+                    logsDiv.innerHTML = data.auditLogs.slice(0, 5).map(log => `
+                        <div style="margin: 5px 0; padding: 8px; background: white; border-radius: 3px; font-size: 0.9em;">
+                            <strong>${log.action}</strong> by ${log.actor} - ${log.details}
+                            <br><small>${new Date(log.timestamp).toLocaleString()}</small>
+                        </div>
+                    `).join('');
+                } else {
+                    logsDiv.innerHTML = '<p class="info">No audit logs found</p>';
+                }
+                
+                addResult('✅ Blockchain data loaded successfully', 'success');
+            } catch (error) {
+                addResult('❌ Error loading blockchain data: ' + error.message, 'error');
+            }
+        }
+
+        async function simulateDoctorRequest() {
+            try {
+                const request = {
+                    requester: 'doctor@test.com',
+                    requesterRole: 'Doctor',
+                    patient: 'patient@test.com',
+                    recordId: 'all',
+                    reason: 'Medical consultation required for patient care'
+                };
+                
+                const requestId = await blockchainService.requestAccess(request);
+                addResult(`✅ Doctor request created: ${requestId}`, 'success');
+                await loadBlockchainData();
+            } catch (error) {
+                addResult('❌ Error creating request: ' + error.message, 'error');
+            }
+        }
+
+        async function simulatePatientApproval() {
+            try {
+                await blockchainService.initialize();
+                const data = blockchainService.getBlockchainData();
+                const pendingRequests = data.accessRequests.filter(r => r.status === 'pending');
+                
+                if (pendingRequests.length === 0) {
+                    addResult('⚠️ No pending requests to approve', 'error');
+                    return;
+                }
+                
+                const request = pendingRequests[0];
+                const txHash = await blockchainService.grantAccess(request.id);
+                addResult(`✅ Patient approved request: ${request.id}`, 'success');
+                addResult(`📝 Transaction hash: ${txHash}`, 'info');
+                await loadBlockchainData();
+            } catch (error) {
+                addResult('❌ Error approving request: ' + error.message, 'error');
+            }
+        }
+
+        async function checkDoctorAccess() {
+            try {
+                const doctorEmail = 'doctor@test.com';
+                const records = await blockchainService.getAccessibleRecords(doctorEmail);
+                
+                if (records.length > 0) {
+                    addResult(`✅ Doctor has access to ${records.length} record(s)`, 'success');
+                    records.forEach(r => {
+                        addResult(`   📄 Record: ${r.title} (ID: ${r.id})`, 'info');
+                    });
+                } else {
+                    addResult('⚠️ Doctor has no access to any records yet', 'error');
+                }
+            } catch (error) {
+                addResult('❌ Error checking access: ' + error.message, 'error');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear ALL blockchain data? This cannot be undone!')) {
+                localStorage.removeItem('ehr_blockchain_data');
+                localStorage.removeItem('ehr_patient_data');
+                localStorage.removeItem('ehr_records');
+                localStorage.removeItem('ehr_access_requests');
+                localStorage.removeItem('ehr_permissions');
+                localStorage.removeItem('ehr_audit_logs');
+                addResult('🗑️ All data cleared', 'success');
+                loadBlockchainData();
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadBlockchainData();
+            addResult('🚀 Test page loaded', 'success');
+        });
+    </script>
+</body>
+</html>

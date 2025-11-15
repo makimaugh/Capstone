@@ -1,0 +1,156 @@
+╔══════════════════════════════════════════════════════════════╗
+║          LARAGON QUICK SETUP - STEP BY STEP                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+📥 STEP 1: DOWNLOAD LARAGON
+   → Go to: https://laragon.org/download/
+   → Download: Laragon Full (200MB)
+   → Save to Downloads folder
+
+🔧 STEP 2: INSTALL
+   → Run: laragon-wamp.exe
+   → Click: Next, Next, Next, Install
+   → Wait: 3-5 minutes
+   → Click: Finish (check "Run Laragon")
+
+▶️ STEP 3: START LARAGON
+   → Open Laragon (desktop icon)
+   → Click: "Start All" button
+   → Wait for: Apache ✅ MySQL ✅ (green)
+
+📁 STEP 4: COPY PROJECT
+   → Open: C:\laragon\www\
+   → Copy: Your CAPSTONE folder here
+   → Result: C:\laragon\www\CAPSTONE\
+
+🗄️ STEP 5: CREATE DATABASE
+   → In Laragon, click: "Database" button
+   → HeidiSQL opens
+   → Right-click "Unnamed" → Create new → Database
+   → Name: ehr_blockchain
+   → Click: OK
+
+📊 STEP 6: IMPORT DATABASE
+   → Click: ehr_blockchain (left sidebar)
+   → Menu: File → Run SQL file...
+   → Browse: C:\laragon\www\CAPSTONE\api\database.sql
+   → Click: Open, then Execute (F9)
+   → Verify: 5 tables created ✅
+
+⚙️ STEP 7: UPDATE CONFIG.PHP
+   → Open: C:\laragon\www\CAPSTONE\api\config.php
+   → Find lines 18-21
+   → Change to:
+     define('DB_HOST', 'localhost');
+     define('DB_NAME', 'ehr_blockchain');
+     define('DB_USER', 'root');
+     define('DB_PASS', '');  ← Empty!
+   → Save: Ctrl+S
+
+🔄 STEP 8: SWITCH TO REAL BACKEND
+   → Open: C:\laragon\www\CAPSTONE\js\api-client.js
+   → Find line 10
+   → Change: this.useMockBackend = true;
+   → To: this.useMockBackend = false;
+   → Save: Ctrl+S
+
+🧪 STEP 9: TEST
+   → Browser: http://localhost/CAPSTONE/api/test.php
+   → Should see: {"success":true,"message":"API is working"}
+   → If yes: ✅ WORKING!
+
+🎉 STEP 10: USE YOUR SYSTEM
+   → Main site: http://localhost/CAPSTONE/
+   → Register: http://localhost/CAPSTONE/register.html
+   → Login: http://localhost/CAPSTONE/index.html
+   → Test API: http://localhost/CAPSTONE/test-backend-api.html
+
+╔══════════════════════════════════════════════════════════════╗
+║                    TROUBLESHOOTING                           ║
+╚══════════════════════════════════════════════════════════════╝
+
+❌ Port 80 in use?
+   → Stop Skype
+   → Or Laragon: Menu → Apache → Change Port → 8080
+
+❌ Database connection failed?
+   → Check MySQL is running (green in Laragon)
+   → Verify config.php: user=root, pass='' (empty)
+
+❌ 404 Not Found?
+   → Check project in: C:\laragon\www\CAPSTONE
+   → URL must be: http://localhost/CAPSTONE/
+
+❌ API not working?
+   → Check api-client.js: useMockBackend = false
+   → Test: http://localhost/CAPSTONE/api/test.php
+
+╔══════════════════════════════════════════════════════════════╗
+║                    DAILY USAGE                               ║
+╚══════════════════════════════════════════════════════════════╝
+
+🚀 START:
+   1. Open Laragon
+   2. Click "Start All"
+   3. Wait for green lights
+   4. Go to: http://localhost/CAPSTONE/
+
+🛑 STOP:
+   1. Click "Stop All"
+   2. Close Laragon
+
+📊 VIEW DATABASE:
+   1. Click "Database" in Laragon
+   2. Browse tables in HeidiSQL
+
+╔══════════════════════════════════════════════════════════════╗
+║                    IMPORTANT URLS                            ║
+╚══════════════════════════════════════════════════════════════╝
+
+Main Site:     http://localhost/CAPSTONE/
+Login:         http://localhost/CAPSTONE/index.html
+Register:      http://localhost/CAPSTONE/register.html
+Patient:       http://localhost/CAPSTONE/patient-dashboard.html
+Doctor:        http://localhost/CAPSTONE/doctor-dashboard.html
+API Test:      http://localhost/CAPSTONE/api/test.php
+Backend Test:  http://localhost/CAPSTONE/test-backend-api.html
+
+╔══════════════════════════════════════════════════════════════╗
+║                    FILES TO EDIT                             ║
+╚══════════════════════════════════════════════════════════════╝
+
+1. C:\laragon\www\CAPSTONE\api\config.php
+   → Database credentials (root, empty password)
+
+2. C:\laragon\www\CAPSTONE\js\api-client.js
+   → Line 10: useMockBackend = false
+
+That's it! Only 2 files to edit!
+
+╔══════════════════════════════════════════════════════════════╗
+║                    CHECKLIST                                 ║
+╚══════════════════════════════════════════════════════════════╝
+
+□ Laragon downloaded
+□ Laragon installed
+□ Apache started (green)
+□ MySQL started (green)
+□ Project copied to C:\laragon\www\CAPSTONE
+□ Database ehr_blockchain created
+□ database.sql imported (5 tables)
+□ config.php updated (root, empty password)
+□ api-client.js updated (useMockBackend = false)
+□ Test API works: http://localhost/CAPSTONE/api/test.php
+□ Main page works: http://localhost/CAPSTONE/
+□ Can register user
+□ Can login
+□ Can upload record
+□ Data saves to database
+
+╔══════════════════════════════════════════════════════════════╗
+║                    TOTAL TIME: 10-15 MINUTES                 ║
+╚══════════════════════════════════════════════════════════════╝
+
+For detailed guide, see: LARAGON_SETUP_GUIDE.md
+
+Good luck! 🚀

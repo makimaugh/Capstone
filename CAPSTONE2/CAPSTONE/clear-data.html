@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Data - EHR System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563eb;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #dc2626;
+        }
+        .success {
+            background: #10b981;
+            padding: 15px;
+            border-radius: 6px;
+            color: white;
+            margin-top: 20px;
+            display: none;
+        }
+        .info {
+            background: #dbeafe;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #1e40af;
+        }
+        ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🗑️ Clear Old Data</h1>
+        
+        <div class="info">
+            <strong>⚠️ This will clear:</strong>
+            <ul>
+                <li>Old simulated access requests</li>
+                <li>Old simulated permissions</li>
+                <li>Patient data (records will be kept)</li>
+            </ul>
+            <p><strong>Note:</strong> Your uploaded records will NOT be deleted.</p>
+        </div>
+
+        <button onclick="clearOldRequests()">Clear Old Requests Only</button>
+        <button onclick="clearAllData()">Clear All Data</button>
+        <button onclick="window.location.href='index.html'" style="background: #6b7280;">Back to Login</button>
+
+        <div class="success" id="successMsg"></div>
+    </div>
+
+    <script>
+        function clearOldRequests() {
+            // Clear only the old simulated requests
+            const patientData = JSON.parse(localStorage.getItem('ehr_patient_data') || '{}');
+            
+            // Keep records but clear old requests and permissions
+            patientData.requests = [];
+            patientData.permissions = [];
+            
+            localStorage.setItem('ehr_patient_data', JSON.stringify(patientData));
+            
+            // Also clear the access requests
+            localStorage.removeItem('ehr_access_requests');
+            
+            showSuccess('✅ Old requests cleared! You can now test with fresh data.');
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure? This will delete ALL data including uploaded records!')) {
+                localStorage.clear();
+                showSuccess('✅ All data cleared! Starting fresh.');
+            }
+        }
+
+        function showSuccess(message) {
+            const successMsg = document.getElementById('successMsg');
+            successMsg.textContent = message;
+            successMsg.style.display = 'block';
+            
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3000);
+        }
+
+        // Show current data status
+        window.onload = function() {
+            const requests = JSON.parse(localStorage.getItem('ehr_access_requests') || '[]');
+            const patientData = JSON.parse(localStorage.getItem('ehr_patient_data') || '{}');
+            
+            console.log('📊 Current Data Status:');
+            console.log('Access Requests:', requests.length);
+            console.log('Patient Records:', (patientData.records || []).length);
+            console.log('Patient Requests:', (patientData.requests || []).length);
+            console.log('Permissions:', (patientData.permissions || []).length);
+        };
+    </script>
+</body>
+</html>
