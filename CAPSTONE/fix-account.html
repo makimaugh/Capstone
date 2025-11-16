@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix Account</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+        button:hover {
+            background: #1e40af;
+        }
+        pre {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Fix Your Account</h1>
+    <p>This will clear your old account and let you register fresh with password hashing.</p>
+    
+    <button onclick="showCurrentAccounts()">1. Show Current Accounts</button>
+    <button onclick="clearAllAccounts()">2. Clear All Accounts</button>
+    <button onclick="goToRegister()">3. Go to Registration</button>
+    
+    <pre id="output"></pre>
+
+    <script>
+        const output = document.getElementById('output');
+
+        function showCurrentAccounts() {
+            output.textContent = '📋 Current Accounts in Storage:\n\n';
+            const users = JSON.parse(localStorage.getItem('ehr_users') || '[]');
+            
+            if (users.length === 0) {
+                output.textContent += '✅ No accounts found. Storage is clean!\n';
+                output.textContent += '\nYou can now register a new account.\n';
+                return;
+            }
+            
+            output.textContent += `Total accounts: ${users.length}\n\n`;
+            
+            users.forEach((user, index) => {
+                output.textContent += `Account ${index + 1}:\n`;
+                output.textContent += `  📧 Email: ${user.email}\n`;
+                output.textContent += `  👤 Name: ${user.fullName}\n`;
+                output.textContent += `  🎭 Role: ${user.role}\n`;
+                output.textContent += `  🔐 Password: ${user.password.substring(0, 30)}...\n`;
+                output.textContent += `  📅 Created: ${user.createdAt}\n\n`;
+            });
+        }
+
+        function clearAllAccounts() {
+            const confirm = window.confirm(
+                '⚠️ WARNING: This will delete ALL registered accounts!\n\n' +
+                'Are you sure you want to continue?'
+            );
+            
+            if (!confirm) {
+                output.textContent = '❌ Cancelled. No accounts were deleted.\n';
+                return;
+            }
+            
+            localStorage.removeItem('ehr_users');
+            output.textContent = '✅ SUCCESS! All accounts have been cleared.\n\n';
+            output.textContent += '📝 Next steps:\n';
+            output.textContent += '1. Click "Go to Registration" button\n';
+            output.textContent += '2. Register your account again\n';
+            output.textContent += '3. Your password will be properly hashed this time\n';
+            output.textContent += '4. Login with your new credentials\n';
+        }
+
+        function goToRegister() {
+            window.location.href = 'register.html';
+        }
+
+        // Show accounts on load
+        showCurrentAccounts();
+    </script>
+</body>
+</html>

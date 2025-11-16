@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Backend Test - No XAMPP Needed!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .info-box h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-box p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .test-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .test-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.success {
+            background: #28a745;
+            color: white;
+        }
+
+        .status.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .run-all {
+            background: #28a745;
+            font-size: 18px;
+            padding: 15px 30px;
+            display: block;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .run-all:hover {
+            background: #218838;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge.mock {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .badge.real {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Mock Backend Test</h1>
+        <p style="text-align: center; color: white; margin-bottom: 20px;">
+            No XAMPP needed! Works with Python server!
+        </p>
+
+        <div class="info-box">
+            <h2>✅ What is Mock Backend?</h2>
+            <p><strong>Mock Backend</strong> simulates a real PHP backend using localStorage.</p>
+            <p><strong>Benefits:</strong></p>
+            <ul style="margin-left: 20px; color: #666;">
+                <li>✅ No XAMPP installation needed</li>
+                <li>✅ Works with your existing Python server</li>
+                <li>✅ Test all features locally</li>
+                <li>✅ Same API as real backend</li>
+                <li>✅ Easy to switch to real backend later</li>
+            </ul>
+            <p style="margin-top: 15px;"><strong>Status:</strong> <span id="backendStatus" class="badge mock">MOCK BACKEND</span></p>
+        </div>
+
+        <button class="run-all" onclick="runAllTests()">▶️ Run All Tests</button>
+
+        <!-- Test 1: API Health -->
+        <div class="test-section">
+            <h3>1. API Health Check</h3>
+            <button onclick="testHealth()">Test</button>
+            <div id="result1"></div>
+        </div>
+
+        <!-- Test 2: User Registration -->
+        <div class="test-section">
+            <h3>2. User Registration</h3>
+            <button onclick="testRegister()">Test</button>
+            <div id="result2"></div>
+        </div>
+
+        <!-- Test 3: User Login -->
+        <div class="test-section">
+            <h3>3. User Login</h3>
+            <button onclick="testLogin()">Test</button>
+            <div id="result3"></div>
+        </div>
+
+        <!-- Test 4: Create Record -->
+        <div class="test-section">
+            <h3>4. Create Medical Record</h3>
+            <button onclick="testCreateRecord()">Test</button>
+            <div id="result4"></div>
+        </div>
+
+        <!-- Test 5: Get Records -->
+        <div class="test-section">
+            <h3>5. Get Medical Records</h3>
+            <button onclick="testGetRecords()">Test</button>
+            <div id="result5"></div>
+        </div>
+
+        <!-- Test 6: Create Access Request -->
+        <div class="test-section">
+            <h3>6. Create Access Request</h3>
+            <button onclick="testCreateRequest()">Test</button>
+            <div id="result6"></div>
+        </div>
+
+        <!-- Test 7: Get Access Requests -->
+        <div class="test-section">
+            <h3>7. Get Access Requests</h3>
+            <button onclick="testGetRequests()">Test</button>
+            <div id="result7"></div>
+        </div>
+
+        <!-- Test 8: Approve Request -->
+        <div class="test-section">
+            <h3>8. Approve Access Request</h3>
+            <button onclick="testApproveRequest()">Test</button>
+            <div id="result8"></div>
+        </div>
+
+        <!-- Test 9: Get Permissions -->
+        <div class="test-section">
+            <h3>9. Get Permissions</h3>
+            <button onclick="testGetPermissions()">Test</button>
+            <div id="result9"></div>
+        </div>
+
+        <!-- Test 10: Get Audit Logs -->
+        <div class="test-section">
+            <h3>10. Get Audit Logs</h3>
+            <button onclick="testGetAuditLogs()">Test</button>
+            <div id="result10"></div>
+        </div>
+    </div>
+
+    <!-- Load Scripts -->
+    <script src="js/mock-backend.js"></script>
+    <script src="js/api-client.js"></script>
+
+    <script>
+        let testData = {
+            email: 'testuser@example.com',
+            recordId: null,
+            requestId: null
+        };
+
+        // Initialize API Client
+        apiClient.init().then(() => {
+            const badge = document.getElementById('backendStatus');
+            if (apiClient.isMockBackend()) {
+                badge.className = 'badge mock';
+                badge.textContent = 'MOCK BACKEND (localStorage)';
+            } else {
+                badge.className = 'badge real';
+                badge.textContent = 'REAL BACKEND (PHP)';
+            }
+        });
+
+        function showResult(elementId, success, message, data = null) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.className = `result ${success ? 'success' : 'error'}`;
+            
+            let content = `<strong>${success ? '✅ SUCCESS' : '❌ FAILED'}</strong><br>${message}`;
+            if (data) {
+                content += `<br><br><strong>Response:</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            resultDiv.innerHTML = content;
+        }
+
+        async function testHealth() {
+            try {
+                const result = await mockBackend.test();
+                showResult('result1', true, 'API is working!', result.data);
+            } catch (error) {
+                showResult('result1', false, error.message);
+            }
+        }
+
+        async function testRegister() {
+            try {
+                const result = await apiClient.register({
+                    email: testData.email,
+                    password: 'test123',
+                    name: 'Test User',
+                    role: 'patient'
+                });
+                showResult('result2', true, 'User registered successfully!', result);
+            } catch (error) {
+                showResult('result2', false, error.message);
+            }
+        }
+
+        async function testLogin() {
+            try {
+                const result = await apiClient.login(testData.email, 'test123');
+                showResult('result3', true, 'Login successful!', result);
+            } catch (error) {
+                showResult('result3', false, error.message);
+            }
+        }
+
+        async function testCreateRecord() {
+            try {
+                testData.recordId = 'REC_' + Date.now();
+                const result = await apiClient.createRecord({
+                    recordId: testData.recordId,
+                    owner: testData.email,
+                    ownerName: 'Test User',
+                    title: 'Test Medical Record',
+                    type: 'pdf',
+                    description: 'Test record for mock backend',
+                    ipfsHash: 'QmTest123456789',
+                    size: '1.5 MB'
+                });
+                showResult('result4', true, 'Record created successfully!', result);
+            } catch (error) {
+                showResult('result4', false, error.message);
+            }
+        }
+
+        async function testGetRecords() {
+            try {
+                const result = await apiClient.getRecords(testData.email);
+                showResult('result5', true, `Found ${result.length} records`, result);
+            } catch (error) {
+                showResult('result5', false, error.message);
+            }
+        }
+
+        async function testCreateRequest() {
+            try {
+                const result = await apiClient.createAccessRequest({
+                    requester: 'doctor@test.com',
+                    requesterName: 'Dr. Test',
+                    requesterRole: 'doctor',
+                    patient: testData.email,
+                    reason: 'Medical consultation',
+                    duration: 30
+                });
+                testData.requestId = result.requestId;
+                showResult('result6', true, 'Access request created!', result);
+            } catch (error) {
+                showResult('result6', false, error.message);
+            }
+        }
+
+        async function testGetRequests() {
+            try {
+                const result = await apiClient.getAccessRequests({
+                    patient_email: testData.email
+                });
+                showResult('result7', true, `Found ${result.length} requests`, result);
+            } catch (error) {
+                showResult('result7', false, error.message);
+            }
+        }
+
+        async function testApproveRequest() {
+            try {
+                if (!testData.requestId) {
+                    throw new Error('No request ID. Run "Create Access Request" first.');
+                }
+                const result = await apiClient.updateAccessRequest(testData.requestId, 'approved');
+                showResult('result8', true, 'Request approved!', result);
+            } catch (error) {
+                showResult('result8', false, error.message);
+            }
+        }
+
+        async function testGetPermissions() {
+            try {
+                const result = await apiClient.getPermissions(testData.email);
+                showResult('result9', true, `Found ${result.length} permissions`, result);
+            } catch (error) {
+                showResult('result9', false, error.message);
+            }
+        }
+
+        async function testGetAuditLogs() {
+            try {
+                const result = await apiClient.getAuditLogs(testData.email, 10);
+                showResult('result10', true, `Found ${result.logs.length} audit logs`, result);
+            } catch (error) {
+                showResult('result10', false, error.message);
+            }
+        }
+
+        async function runAllTests() {
+            const button = event.target;
+            button.disabled = true;
+            button.textContent = '⏳ Running tests...';
+
+            await testHealth();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testRegister();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testLogin();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testCreateRecord();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testGetRecords();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testCreateRequest();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testGetRequests();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testApproveRequest();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testGetPermissions();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testGetAuditLogs();
+
+            button.disabled = false;
+            button.textContent = '✅ Tests Complete!';
+            
+            setTimeout(() => {
+                button.textContent = '▶️ Run All Tests';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

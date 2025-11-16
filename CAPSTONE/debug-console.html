@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Console</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+        }
+        .log {
+            background: #252526;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007acc;
+        }
+        .error {
+            border-left-color: #f48771;
+            color: #f48771;
+        }
+        .success {
+            border-left-color: #89d185;
+            color: #89d185;
+        }
+        .info {
+            border-left-color: #75beff;
+            color: #75beff;
+        }
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1177bb;
+        }
+        h1 {
+            color: #4ec9b0;
+        }
+        pre {
+            background: #1e1e1e;
+            padding: 10px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐛 EHR System Debug Console</h1>
+    
+    <div>
+        <button onclick="checkAll()">🔍 Check Everything</button>
+        <button onclick="testUpload()">📤 Test Upload Flow</button>
+        <button onclick="viewStorage()">💾 View Storage</button>
+        <button onclick="clearAll()">🗑️ Clear All Data</button>
+        <button onclick="location.reload()">🔄 Refresh</button>
+    </div>
+
+    <div id="output"></div>
+
+    <script src="js/encryption.js"></script>
+    <script src="js/ipfs.js"></script>
+    <script src="js/blockchain.js"></script>
+
+    <script>
+        const output = document.getElementById('output');
+
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${message}`;
+            output.appendChild(div);
+            console.log(message);
+        }
+
+        async function checkAll() {
+            output.innerHTML = '';
+            log('🔍 Starting system check...', 'info');
+
+            // 1. Check Web Crypto API
+            if (EncryptionService.isSupported()) {
+                log('✅ Web Crypto API: Supported', 'success');
+            } else {
+                log('❌ Web Crypto API: NOT Supported', 'error');
+            }
+
+            // 2. Check IPFS Service
+            if (ipfsService.isConfigured()) {
+                log('✅ IPFS Service: Configured', 'success');
+                log(`📍 Gateway: ${ipfsService.gateway}`, 'info');
+            } else {
+                log('❌ IPFS Service: NOT Configured', 'error');
+            }
+
+            // 3. Check Blockchain Service
+            try {
+                await blockchainService.initialize();
+                const stats = await blockchainService.getStats();
+                log('✅ Blockchain Service: Initialized', 'success');
+                log(`⛓️ Records on blockchain: ${stats.totalRecords}`, 'info');
+                log(`🔔 Access requests: ${stats.totalRequests}`, 'info');
+                log(`🔑 Permissions: ${stats.totalPermissions}`, 'info');
+                log(`📜 Audit logs: ${stats.totalAuditLogs}`, 'info');
+            } catch (error) {
+                log(`❌ Blockchain Service Error: ${error.message}`, 'error');
+            }
+
+            // 4. Check LocalStorage
+            const patientData = localStorage.getItem('ehr_patient_data');
+            if (patientData) {
+                const data = JSON.parse(patientData);
+                log('✅ Patient LocalStorage: Found', 'success');
+                log(`📊 Records in localStorage: ${data.records ? data.records.length : 0}`, 'info');
+            } else {
+                log('⚠️ Patient LocalStorage: Empty', 'error');
+            }
+
+            // 5. Check Blockchain Storage
+            const blockchainData = localStorage.getItem('ehr_blockchain_data');
+            if (blockchainData) {
+                const data = JSON.parse(blockchainData);
+                log('✅ Blockchain LocalStorage: Found', 'success');
+                log(`⛓️ Records in blockchain storage: ${data.records ? data.records.length : 0}`, 'info');
+            } else {
+                log('⚠️ Blockchain LocalStorage: Empty', 'error');
+            }
+
+            log('✅ System check complete!', 'success');
+        }
+
+        async function testUpload() {
+            output.innerHTML = '';
+            log('📤 Testing upload flow...', 'info');
+
+            try {
+                // Create a test file
+                const testContent = 'This is a test medical record';
+                const testBlob = new Blob([testContent], { type: 'text/plain' });
+                const testFile = new File([testBlob], 'test-record.txt', { type: 'text/plain' });
+
+                log(`📁 Test file created: ${testFile.name} (${testFile.size} bytes)`, 'info');
+
+                // Step 1: Encrypt
+                log('🔐 Step 1: Encrypting...', 'info');
+                const encrypted = await encryptionService.encryptFile(testFile);
+                log(`✅ Encrypted! Hash: ${encrypted.hash.substring(0, 20)}...`, 'success');
+
+                // Step 2: Upload to IPFS
+                log('📤 Step 2: Uploading to IPFS...', 'info');
+                const encryptedBlob = new Blob([encrypted.encryptedData]);
+                const encryptedFile = new File([encryptedBlob], 'encrypted_test.txt');
+                const ipfsHash = await ipfsService.uploadFile(encryptedFile);
+                log(`✅ Uploaded to IPFS: ${ipfsHash}`, 'success');
+
+                // Step 3: Store on blockchain
+                log('⛓️ Step 3: Storing on blockchain...', 'info');
+                const record = {
+                    id: Date.now(),
+                    owner: 'test@test.com',
+                    ipfsHash: ipfsHash,
+                    metadataHash: 'QmTest123',
+                    title: 'Test Record',
+                    type: 'lab',
+                    date: new Date().toISOString().split('T')[0]
+                };
+                const txHash = await blockchainService.storeRecord(record);
+                log(`✅ Stored on blockchain: ${txHash}`, 'success');
+
+                log('🎉 Upload flow test SUCCESSFUL!', 'success');
+
+            } catch (error) {
+                log(`❌ Upload test FAILED: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+            }
+        }
+
+        function viewStorage() {
+            output.innerHTML = '';
+            log('💾 Viewing all storage...', 'info');
+
+            // Patient Data
+            const patientData = localStorage.getItem('ehr_patient_data');
+            if (patientData) {
+                log('📊 Patient Data:', 'info');
+                log(`<pre>${JSON.stringify(JSON.parse(patientData), null, 2)}</pre>`, 'info');
+            }
+
+            // Blockchain Data
+            const blockchainData = localStorage.getItem('ehr_blockchain_data');
+            if (blockchainData) {
+                log('⛓️ Blockchain Data:', 'info');
+                log(`<pre>${JSON.stringify(JSON.parse(blockchainData), null, 2)}</pre>`, 'info');
+            }
+        }
+
+        function clearAll() {
+            if (confirm('Clear ALL data? This cannot be undone!')) {
+                localStorage.clear();
+                log('🗑️ All data cleared!', 'success');
+                setTimeout(() => location.reload(), 1000);
+            }
+        }
+
+        // Auto-run check on load
+        window.onload = () => {
+            checkAll();
+        };
+    </script>
+</body>
+</html>

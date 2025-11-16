@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check LocalStorage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1e40af;
+        }
+        pre {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <h1>🔍 LocalStorage Checker</h1>
+    
+    <div class="section">
+        <h2>Patient Data Status</h2>
+        <div id="status"></div>
+        <button onclick="checkStorage()">Check Storage</button>
+        <button onclick="viewData()">View Data</button>
+        <button onclick="clearData()">Clear Data</button>
+    </div>
+
+    <div class="section">
+        <h2>Blockchain Data Status</h2>
+        <div id="blockchainStatus"></div>
+        <button onclick="checkBlockchain()">Check Blockchain</button>
+        <button onclick="viewBlockchain()">View Blockchain</button>
+    </div>
+
+    <div class="section">
+        <h2>Data Output</h2>
+        <pre id="output">Click a button to see data...</pre>
+    </div>
+
+    <div class="section">
+        <h2>Quick Actions</h2>
+        <button onclick="window.location.href='patient-dashboard.html'">Go to Patient Dashboard</button>
+        <button onclick="window.location.href='index.html'">Go to Login</button>
+    </div>
+
+    <script>
+        function checkStorage() {
+            const data = localStorage.getItem('ehr_patient_data');
+            const statusDiv = document.getElementById('status');
+            
+            if (data) {
+                const parsed = JSON.parse(data);
+                const recordCount = parsed.records ? parsed.records.length : 0;
+                statusDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ Data Found!<br>
+                        📊 Records: ${recordCount}<br>
+                        📝 Activities: ${parsed.activities ? parsed.activities.length : 0}<br>
+                        🔔 Requests: ${parsed.requests ? parsed.requests.length : 0}<br>
+                        🔑 Permissions: ${parsed.permissions ? parsed.permissions.length : 0}
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ No data found in localStorage!<br>
+                        Your uploaded records may have been cleared.
+                    </div>
+                `;
+            }
+        }
+
+        function viewData() {
+            const data = localStorage.getItem('ehr_patient_data');
+            const output = document.getElementById('output');
+            
+            if (data) {
+                const parsed = JSON.parse(data);
+                output.textContent = JSON.stringify(parsed, null, 2);
+            } else {
+                output.textContent = 'No data found!';
+            }
+        }
+
+        function clearData() {
+            if (confirm('Are you sure you want to clear all patient data?')) {
+                localStorage.removeItem('ehr_patient_data');
+                alert('Data cleared!');
+                checkStorage();
+            }
+        }
+
+        function checkBlockchain() {
+            const data = localStorage.getItem('ehr_blockchain_data');
+            const statusDiv = document.getElementById('blockchainStatus');
+            
+            if (data) {
+                const parsed = JSON.parse(data);
+                const recordCount = parsed.records ? parsed.records.length : 0;
+                statusDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ Blockchain Data Found!<br>
+                        📊 Records: ${recordCount}<br>
+                        🔔 Requests: ${parsed.accessRequests ? parsed.accessRequests.length : 0}<br>
+                        🔑 Permissions: ${parsed.permissions ? parsed.permissions.length : 0}<br>
+                        📜 Audit Logs: ${parsed.auditLogs ? parsed.auditLogs.length : 0}
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="status info">
+                        ℹ️ No blockchain data yet.<br>
+                        Upload a record to create blockchain data.
+                    </div>
+                `;
+            }
+        }
+
+        function viewBlockchain() {
+            const data = localStorage.getItem('ehr_blockchain_data');
+            const output = document.getElementById('output');
+            
+            if (data) {
+                const parsed = JSON.parse(data);
+                output.textContent = JSON.stringify(parsed, null, 2);
+            } else {
+                output.textContent = 'No blockchain data found!';
+            }
+        }
+
+        // Auto-check on load
+        window.onload = function() {
+            checkStorage();
+            checkBlockchain();
+        };
+    </script>
+</body>
+</html>

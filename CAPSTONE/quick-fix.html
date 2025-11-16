@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Fix - Reset Everything</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        button {
+            padding: 20px 40px;
+            font-size: 18px;
+            margin: 20px;
+            cursor: pointer;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #dc2626;
+        }
+        .success {
+            background: #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+            margin: 20px 0;
+            display: none;
+        }
+        .instructions {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Quick Fix</h1>
+    <p>Click the button below to reset everything and start fresh</p>
+    
+    <button onclick="resetEverything()">RESET EVERYTHING & START FRESH</button>
+    
+    <div id="success" class="success">
+        <h2>✅ SUCCESS!</h2>
+        <p>Everything has been reset.</p>
+        <p><strong>Now you can use the demo account:</strong></p>
+        <div class="instructions">
+            <p><strong>Email:</strong> patient@test.com</p>
+            <p><strong>Password:</strong> patient123</p>
+            <p><strong>Role:</strong> Patient</p>
+        </div>
+        <button onclick="goToLogin()" style="background: #2563eb;">GO TO LOGIN PAGE</button>
+    </div>
+
+    <script>
+        function resetEverything() {
+            // Clear all localStorage
+            localStorage.clear();
+            
+            // Clear all sessionStorage
+            sessionStorage.clear();
+            
+            // Show success message
+            document.getElementById('success').style.display = 'block';
+            
+            console.log('✅ Everything cleared!');
+        }
+
+        function goToLogin() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
